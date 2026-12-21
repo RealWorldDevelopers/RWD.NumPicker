@@ -1,22 +1,24 @@
 # AGENTS.md — RWD.NumPicker
 
 ## 1. Project Overview
-`NumPicker` is an ASP.NET Core 3.0 MVC and Razor Pages web application that fetches recent lottery drawing results and generates number picks and ball statistics.
+`RWD.NumPicker` is a containerized lottery number picker and positional statistics application built with a **.NET 10 Minimal API** backend and a **React + TypeScript** SPA frontend.
 
 ## 2. Repository Structure & Entry Points
-- **Solution:** `NumPicker.sln`
-- **Web Application Project:** `NumPicker/NumPicker.csproj` (`netcoreapp3.0`)
-- **Entry Points & Startup:** `NumPicker/Program.cs`, `NumPicker/Startup.cs`
-- **Configuration:** `NumPicker/AppSettings.cs`, `NumPicker/appsettings.json`, `NumPicker/appsettings.Development.json`, `NumPicker/Properties/launchSettings.json`
-- **Controllers:** `NumPicker/Controllers/HomeController.cs`
-- **Models & ViewModels:** `NumPicker/Models/` (`Drawing.cs`, `DrawingViewModel.cs`, `BallsStats.cs`, `MegaMillionsResults.cs`, `PowerballResults.cs`, `LuckyForLifeResults.cs`, `Pick3Results.cs`, `ErrorViewModel.cs`)
-- **Views & Static Assets:** `NumPicker/Views/` (`Home/`, `Shared/`), `NumPicker/wwwroot/`
-- **Tests:** None currently present in the repository.
-- **CI / SAST:** `.github/workflows/codeql.yml` (CodeQL analysis for C#)
+- **Solution:** `RWD.NumPicker.slnx`
+- **Backend (`src/Backend/`):**
+  - `src/Backend/RWD.NumPicker.Api/Program.cs` — .NET 10 Minimal API entry point, endpoints (`/api/health`, `/api/games`, `/api/games/{group}/{slug}/analysis`), security headers, and static SPA fallback
+  - `src/Backend/RWD.NumPicker.Core/` — Domain models, `DrawScheduleService`, `StatsService`, `PickGeneratorService`, and interfaces
+  - `src/Backend/RWD.NumPicker.Infrastructure/` — `DefaultGameCatalog`, `SodaGameProvider`, `OhioRssGameProvider`, `FloridaGameProvider`, `GameAnalysisService`, `NumPickerOptions`
+- **Frontend (`src/Frontend/`):** React + Vite + TypeScript SPA (`src/App.tsx`, `src/pages/`, `src/api/`, `src/types/`)
+- **Tests (`test/Backend/RWD.NumPicker.Tests/`):** xUnit test suite
+- **Containerization:** `Dockerfile`, `docker-compose.yml`, `.env.example`, `Makefile`
+- **CI / SAST:** `.github/workflows/codeql.yml` (CodeQL analysis for `csharp` and `javascript-typescript`)
 
 ## 3. Build, Run & Verification Commands
-- **Build:** `dotnet build NumPicker.sln`
-- **Run locally:** `dotnet run --project NumPicker/NumPicker.csproj`
+- **Backend Build & Test:** `dotnet build RWD.NumPicker.slnx && dotnet test RWD.NumPicker.slnx`
+- **Frontend Typecheck & Build:** `cd src/Frontend && npm ci && npm run typecheck && npm run build`
+- **Run API locally:** `dotnet run --project src/Backend/RWD.NumPicker.Api/RWD.NumPicker.Api.csproj`
+- **Run Frontend dev server:** `cd src/Frontend && npm run dev`
 - **Default branch:** `master` (never commit directly to `master`; use topic branches per git standards).
 
 ## 4. Mandatory Standards

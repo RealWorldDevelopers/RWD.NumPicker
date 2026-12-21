@@ -23,6 +23,8 @@ jobs:
         include:
           - language: csharp
             build-mode: autobuild
+          - language: javascript-typescript
+            build-mode: autobuild
 
     steps:
       - name: Checkout repository
@@ -32,8 +34,12 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: |
-            3.1.x
-            8.0.x
+            10.0.x
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
 
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v3

@@ -1,57 +1,50 @@
 # PROJECT_CONTEXT.md — Long-Term Project Context
 
 ## 1. Project Overview
-- **Project Name:** RWD.NumPicker (`NumPicker`)
-- **Purpose:** An ASP.NET Core MVC web application that retrieves historical lottery drawing data and computes ball statistics and auto-pick number combinations.
-- **Primary Goals:** Maintainability, secure HTTP header/CSP configuration, and clean separation of MVC models, controllers, and Razor views.
+- **Project Name:** RWD.NumPicker
+- **Purpose:** A self-hosted web application that retrieves lottery drawing results, computes positional ball frequency and overdue statistics, and generates suggested number picks across Common (multi-state) and State-specific sections.
+- **Primary Goals:** Clean separation between .NET 10 Minimal API backend and TypeScript SPA frontend, unit-tested domain logic, and containerized self-hosted deployment.
 
 ## 2. Technical Stack & Dependencies
-- **Core Languages & Frameworks:** C#, ASP.NET Core 3.0 (`netcoreapp3.0`), MVC + Razor Pages (`NumPicker/NumPicker.csproj`)
-- **Database & Storage:** No local database; external data is queried at runtime from Socrata Open Data (`CSM.SodaDotNet` `0.10.1`, `CSM.SodaDotNet.Utilities` `0.10.1`) and XML syndication feeds (`System.ServiceModel.Syndication` `4.6.0`).
+- **Core Languages & Frameworks:**
+  - Backend: C# / .NET 10 Minimal API (`net10.0`), `xUnit` tests
+  - Frontend: TypeScript, React 19, React Router 7, Vite 6
+- **Database & Storage:** No local database; external data is fetched via HTTPS and cached in-memory (`IMemoryCache`, 15-minute default TTL).
 - **Key Libraries / Infrastructure:**
-  - `Microsoft.AspNetCore.AzureKeyVault.HostingStartup` (`2.0.4`), `Microsoft.Azure.KeyVault.Core` (`3.0.4`), `Microsoft.Azure.Services.AppAuthentication` (`1.3.1`) for Azure Key Vault configuration loading in `NumPicker/Program.cs`
-  - `Newtonsoft.Json` (`13.0.1`)
-  - `RWD.Toolboox.Ui.Middleware.SecurityHeaders` (`1.0.0`) and `RWD.Toolbox.Ui.Middleware.CspHeader` (`1.0.0`) in `NumPicker/Startup.cs`
-  - Frontend libraries under `NumPicker/wwwroot/lib/` (Bootstrap, jQuery, jQuery Validation, jQuery Validation Unobtrusive)
-  - Web Deploy publish profile under `NumPicker/Properties/PublishProfiles/`
-- **Static Analysis & Security Tooling:** CodeQL (`.github/workflows/codeql.yml`) configured for `csharp` on `master`.
+  - `System.ServiceModel.Syndication` (`11.0.1`) for Ohio Lottery FeedBurner RSS feeds
+  - Built-in `HttpClient` + `System.Text.Json` for Socrata Open Data (SODA) JSON endpoints
+  - Multi-stage `Dockerfile` (`node:24-alpine` + `mcr.microsoft.com/dotnet/aspnet:10.0`) and `docker-compose.yml`
+- **Static Analysis & Security Tooling:** CodeQL (`.github/workflows/codeql.yml`) configured for `csharp` and `javascript-typescript`.
 
 ## 3. Architecture & Core Patterns
-- **Architecture Pattern:** ASP.NET Core MVC (`Controllers/` -> `Models/` -> `Views/`).
+- **Architecture Pattern:** Clean layered backend (`Core`, `Infrastructure`, `Api`) + TypeScript SPA (`src/Frontend`) served from `wwwroot` in production.
 - **Directory Layout:**
-  - `NumPicker.sln`: Visual Studio solution file
-  - `NumPicker/Program.cs`: Host builder with Azure Key Vault configuration provider
-  - `NumPicker/Startup.cs`: DI setup (`AppSettings` bound from `ApplicationSettings`), security headers, CSP middleware, HTTPS redirection, static files, and default controller routing
-  - `NumPicker/Controllers/HomeController.cs`: Route handlers and data aggregation/statistics logic
-  - `NumPicker/Models/`: Strongly typed lottery result, drawing, ball stats, and view models
-  - `NumPicker/Views/`: Razor views (`Home/`, `Shared/`)
-  - `NumPicker/wwwroot/`: Static CSS, JS, images, and client-side libraries
+  - `RWD.NumPicker.slnx`
+  - `src/Backend/RWD.NumPicker.Core/`: Domain models, interfaces, `DrawScheduleService`, `StatsService`, `PickGeneratorService`
+  - `src/Backend/RWD.NumPicker.Infrastructure/`: `DefaultGameCatalog`, `SodaGameProvider`, `OhioRssGameProvider`, `FloridaGameProvider`, `GameAnalysisService`, `NumPickerOptions`
+  - `src/Backend/RWD.NumPicker.Api/`: .NET 10 Minimal API endpoints, security headers middleware, and static SPA fallback
+  - `src/Frontend/`: React + Vite + TypeScript SPA (`Common`, `Ohio`, `Florida`, and `User Guide` pages)
+  - `test/Backend/RWD.NumPicker.Tests/`: `xUnit` unit tests
 - **Canonical Design Decisions:**
-  - Application settings are strongly typed in `NumPicker/AppSettings.cs` and bound from the `ApplicationSettings` section in `NumPicker/appsettings.json`.
-  - Security headers and Content-Security-Policy (CSP) are enforced in middleware in `NumPicker/Startup.cs`.
-  - Sensitive configuration (such as `SODA:AppToken`) is not stored in `NumPicker/appsettings.json`; configuration is wired to Azure Key Vault in `NumPicker/Program.cs` and `NumPicker/Properties/launchSettings.json`.
+  - Azure Key Vault was removed in favor of standard `IConfiguration` / environment variables (`NumPicker__Soda__AppToken` via `.env`).
+  - Florida Lottery (`Florida Lotto`, `Pick 3`, `Pick 4`, `Pick 5`) uses `FloridaGameProvider` with configurable `NumPicker:FeedOverrides` and deterministic sample fallback when no live feed URL is configured; `Cash4Life` uses NY Open Data SODA (`kwxv-fwze`).
 
 ## 4. Domain & Data Concepts
-- **Core Domain Entities:**
-  - `Drawing` / `DrawnBall` (`NumPicker/Models/Drawing.cs`)
-  - `BallsStats` (`NumPicker/Models/BallsStats.cs`)
-  - `DrawingViewModel` (`NumPicker/Models/DrawingViewModel.cs`)
-  - Game-specific result models: `MegaMillionsResults`, `PowerballResults`, `LuckyForLifeResults`, `Pick3Results`
+- **Core Domain Entities:** `GameDefinition`, `Drawing`, `DrawnBall`, `BallStat`, `PickSuggestion`, `GameAnalysisResponse`.
 - **Business Rules:**
-  - `MegaMillions` and `Powerball` query NY Open Data (`https://data.ny.gov`) via `SodaClient` for the past 1 year of drawings.
-  - `LuckyForLife` and `Pick3` are configured with FeedBurner XML feed URLs in `NumPicker/appsettings.json`.
-  - Ball limits and counts per game are driven by `ApplicationSettings` (`MaxBallValue`, game-specific bonus ball max, `BallCount`).
+  - Games are categorized as `Common` (Mega Millions, Powerball, Lucky for Life) or `State` (`OH`: Pick 3; `FL`: Florida Lotto, Cash4Life, Pick 3, Pick 4, Pick 5).
+  - Daily games (`Pick 3/4/5`) allow `0–9` with repeats; lotto-style games use `1–Max` with unique main balls and optional special ball.
+  - Auto-pick strategies: `Zone`, `Ascending`, `Descending`, and `Best Ball`.
 
 ## 5. Constraints & Non-Goals
 - **Hard Constraints:**
-  - Targets `netcoreapp3.0` (`AspNetCoreHostingModel`: `OutOfProcess`).
-  - No automated test project currently exists in `NumPicker.sln`.
+  - No plaintext secrets in `docker-compose.yml` or `appsettings.json`.
+  - No direct commits to `master`.
 - **Explicit Non-Goals:**
-  - No local persistence/database layer; relies on live external feeds/APIs.
+  - No user authentication or persistent database layer.
 - **Assumptions To Verify:**
-  - Whether `dotnet build NumPicker.sln` and CodeQL autobuild succeed cleanly on modern .NET SDKs without targeting-pack or `netcoreapp3.0` SDK installation.
-  - Whether local development can run without live Azure Key Vault authentication when `SODA:AppToken` is needed.
-  - Full implementation details of `LuckyForLife`, `Pick3`, and helper methods in `NumPicker/Controllers/HomeController.cs` beyond line 100.
+  - Whether `docker compose up --build` succeeds in the target Docker runtime environment.
 
 ## 6. Architecture & Milestone Log
 - `2026-12-21`: Initialized project AI operating surface (`AGENTS.md`, `.agents/memory/PROJECT_CONTEXT.md`) and scaffolded `.github/workflows/codeql.yml` for C#.
+- `2026-12-21`: Completed full refactor from ASP.NET Core 3.0 MVC (`NumPicker/`) to `RWD.NumPicker` (.NET 10 Minimal API + React TypeScript SPA under `src/Backend`, `src/Frontend`, `test/Backend`), added Florida games and User Guide, and configured single-container Docker deployment.
