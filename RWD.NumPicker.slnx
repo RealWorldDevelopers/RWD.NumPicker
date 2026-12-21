@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/Backend/">
+    <Project Path="src/Backend/RWD.NumPicker.Api/RWD.NumPicker.Api.csproj" />
+    <Project Path="src/Backend/RWD.NumPicker.Core/RWD.NumPicker.Core.csproj" />
+    <Project Path="src/Backend/RWD.NumPicker.Infrastructure/RWD.NumPicker.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/test/" />
+  <Folder Name="/test/Backend/">
+    <Project Path="test/Backend/RWD.NumPicker.Tests/RWD.NumPicker.Tests.csproj" />
+  </Folder>
+</Solution>
