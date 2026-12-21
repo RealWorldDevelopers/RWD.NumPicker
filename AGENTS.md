@@ -19,7 +19,7 @@
 - **Frontend Typecheck & Build:** `cd src/Frontend && npm ci && npm run typecheck && npm run build`
 - **Run API locally:** `dotnet run --project src/Backend/RWD.NumPicker.Api/RWD.NumPicker.Api.csproj`
 - **Run Frontend dev server:** `cd src/Frontend && npm run dev`
-- **Default branch:** `master` (never commit directly to `master`; use topic branches per git standards).
+- **Default branch:** `main` (never commit directly to `main`; use topic branches per git standards).
 
 ## 4. Mandatory Standards
 All AI agents working in this repository must follow the shared `.agents/standards/` supplied by `rwd-ai-stack`:

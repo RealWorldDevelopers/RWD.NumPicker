@@ -39,7 +39,7 @@
 ## 5. Constraints & Non-Goals
 - **Hard Constraints:**
   - No plaintext secrets in `docker-compose.yml` or `appsettings.json`.
-  - No direct commits to `master`.
+  - No direct commits to `main`.
 - **Explicit Non-Goals:**
   - No user authentication or persistent database layer.
 - **Assumptions To Verify:**
