@@ -49,9 +49,9 @@ updates:
     ignore:
       # Keep .NET base images on 10.x until TargetFramework upgrades from net10.0
       - dependency-name: "mcr.microsoft.com/dotnet/aspnet"
-        update-types: ["version-update:semver-major"]
+        versions: [">= 11.0"]
       - dependency-name: "mcr.microsoft.com/dotnet/sdk"
-        update-types: ["version-update:semver-major"]
+        versions: [">= 11.0"]
 
   # Keep GitHub Actions workflow versions current
   - package-ecosystem: "github-actions"
