@@ -1,5 +1,5 @@
 # Build React TypeScript frontend
-FROM node:24-alpine AS build-frontend
+FROM node:26-alpine AS build-frontend
 WORKDIR /src/Frontend
 COPY src/Frontend/package*.json ./
 RUN npm ci
