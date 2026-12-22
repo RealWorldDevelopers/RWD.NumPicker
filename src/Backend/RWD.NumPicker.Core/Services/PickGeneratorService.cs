@@ -55,13 +55,13 @@ public static class PickGeneratorService
 
         TryAdd("Zone", BuildZonePick(mainStats, game.MaxBallValue));
 
-        if (game.HasSpecialBall)
+        if (!game.IsDailyDraw)
         {
             TryAdd("Ascending", BuildAscendingPick(mainStats));
             TryAdd("Descending", BuildDescendingPick(mainStats, game.MaxBallValue));
         }
 
-        TryAdd("Best Ball", BuildBestBallPick(mainStats, allowRepeats: !game.HasSpecialBall));
+        TryAdd("Best Ball", BuildBestBallPick(mainStats, allowRepeats: game.IsDailyDraw));
 
         return picks;
     }
@@ -161,8 +161,11 @@ public static class PickGeneratorService
 
         var seen = candidates.Where(b => b.Score < StatsService.UnseenBallScore).ToList();
         var pool = seen.Count > 0 ? seen : candidates.ToList();
-        var maxScore = pool.Max(b => b.Score);
-        return pool.First(b => b.Score == maxScore);
+        return pool
+            .OrderByDescending(b => b.Score)
+            .ThenByDescending(b => b.HitCount)
+            .ThenBy(b => b.LastHit)
+            .First();
     }
 
     private static bool IsDuplicate(List<IReadOnlyList<DrawnBall>> existing, IReadOnlyList<DrawnBall> candidate)

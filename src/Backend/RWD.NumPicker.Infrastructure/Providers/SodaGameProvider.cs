@@ -81,6 +81,8 @@ public sealed class SodaGameProvider(HttpClient httpClient, IOptions<NumPickerOp
                     specialVal = mega;
                 else if (TryGetIntProperty(row, "cash_ball", out var cash))
                     specialVal = cash;
+                else if (TryGetIntProperty(row, "mill_ball", out var mill))
+                    specialVal = mill;
 
                 if (specialVal.HasValue)
                     balls.Add(new DrawnBall(specialVal.Value, game.BallCount + 1));

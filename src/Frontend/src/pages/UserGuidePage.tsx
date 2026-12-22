@@ -20,9 +20,9 @@ export function UserGuidePage() {
           <h3>1. Common vs. State Sections</h3>
           <p>
             Games are grouped into <strong>Common Games</strong> (multi-state games like Mega
-            Millions, Powerball, and Lucky for Life) and <strong>State Sections</strong> (such as{" "}
-            <strong>Ohio</strong> and <strong>Florida</strong>) so you can quickly find local
-            drawings alongside national jackpots.
+            Millions, Powerball, and Millionaire for Life) and <strong>State Sections</strong> (such as{" "}
+            <strong>Ohio</strong>) so you can quickly find local drawings alongside national
+            jackpots.
           </p>
         </div>
       </section>
@@ -35,12 +35,12 @@ export function UserGuidePage() {
           </p>
           <ul>
             <li>
-              <strong>Hit Frequency:</strong> How often the number appeared in that position.
+              <strong>Hit Frequency:</strong> How often the number appeared in that position (plus
+              overall drum frequency for lotto-style games).
             </li>
             <li>
-              <strong>Due Window:</strong> How many drawings typically pass between appearances and
-              how overdue (in days or hours for daily draws) the number is relative to the next
-              scheduled draw date.
+              <strong>Recency Offset:</strong> How long (in days, or hours for daily draws) since
+              the number last hit relative to the next scheduled draw date.
             </li>
             <li>
               <strong>Score:</strong> Combines frequency and overdue offset. Numbers with{" "}

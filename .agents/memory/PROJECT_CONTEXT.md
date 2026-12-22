@@ -23,16 +23,16 @@
   - `src/Backend/RWD.NumPicker.Core/`: Domain models, interfaces, `DrawScheduleService`, `StatsService`, `PickGeneratorService`
   - `src/Backend/RWD.NumPicker.Infrastructure/`: `DefaultGameCatalog`, `SodaGameProvider`, `OhioRssGameProvider`, `FloridaGameProvider`, `GameAnalysisService`, `NumPickerOptions`
   - `src/Backend/RWD.NumPicker.Api/`: .NET 10 Minimal API endpoints, security headers middleware, and static SPA fallback
-  - `src/Frontend/`: React + Vite + TypeScript SPA (`Common`, `Ohio`, `Florida`, and `User Guide` pages)
+  - `src/Frontend/`: React + Vite + TypeScript SPA (`Common`, `Ohio`, and `User Guide` pages)
   - `test/Backend/RWD.NumPicker.Tests/`: `xUnit` unit tests
 - **Canonical Design Decisions:**
   - Azure Key Vault was removed in favor of standard `IConfiguration` / environment variables (`NumPicker__Soda__AppToken` via `.env`).
-  - Florida Lottery (`Florida Lotto`, `Pick 3`, `Pick 4`, `Pick 5`) uses `FloridaGameProvider` with configurable `NumPicker:FeedOverrides` and deterministic sample fallback when no live feed URL is configured; `Cash4Life` uses NY Open Data SODA (`kwxv-fwze`).
+  - Only games with live public multi-draw feeds are included in the catalog (no sample-only fallback games or local persistence).
 
 ## 4. Domain & Data Concepts
 - **Core Domain Entities:** `GameDefinition`, `Drawing`, `DrawnBall`, `BallStat`, `PickSuggestion`, `GameAnalysisResponse`.
 - **Business Rules:**
-  - Games are categorized as `Common` (Mega Millions, Powerball, Lucky for Life) or `State` (`OH`: Pick 3; `FL`: Florida Lotto, Cash4Life, Pick 3, Pick 4, Pick 5).
+  - Games are categorized as `Common` (Mega Millions, Powerball, Millionaire for Life) or `State` (`OH`: Pick 3, Pick 4, Pick 5).
   - Daily games (`Pick 3/4/5`) allow `0–9` with repeats; lotto-style games use `1–Max` with unique main balls and optional special ball.
   - Auto-pick strategies: `Zone`, `Ascending`, `Descending`, and `Best Ball`.
 

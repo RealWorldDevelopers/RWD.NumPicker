@@ -24,15 +24,16 @@ public static class StatsService
 
         for (var pos = 1; pos <= game.BallCount; pos++)
         {
-            var minForPos = game.HasSpecialBall ? Math.Max(game.MinBallValue, pos) : game.MinBallValue;
-            var maxForPos = game.HasSpecialBall
+            var isSortedLotto = !game.IsDailyDraw;
+            var minForPos = isSortedLotto ? Math.Max(game.MinBallValue, pos) : game.MinBallValue;
+            var maxForPos = isSortedLotto
                 ? game.MaxBallValue - (game.BallCount - pos)
                 : game.MaxBallValue;
 
             for (var ballNbr = minForPos; ballNbr <= maxForPos; ballNbr++)
             {
                 result[pos - 1].Add(
-                    CalcBallPositionStats(ballNbr, pos, drawings, nextDrawDate, game.IsDailyDraw));
+                    CalcBallPositionStats(ballNbr, pos, drawings, nextDrawDate, game));
             }
         }
 
@@ -42,7 +43,7 @@ public static class StatsService
             for (var ballNbr = 1; ballNbr <= game.MaxSpecialBallValue; ballNbr++)
             {
                 result[specialPos - 1].Add(
-                    CalcBallPositionStats(ballNbr, specialPos, drawings, nextDrawDate, game.IsDailyDraw));
+                    CalcBallPositionStats(ballNbr, specialPos, drawings, nextDrawDate, game));
             }
         }
 
@@ -54,7 +55,7 @@ public static class StatsService
         int position,
         IReadOnlyList<Drawing> allDrawings,
         DateTime nextPickDate,
-        bool isDailyDraw)
+        GameDefinition game)
     {
         var matchingDrawings = allDrawings
             .Where(d => d.Balls.Any(b => b.Sequence == position && b.Id == ballNbr))
@@ -73,25 +74,30 @@ public static class StatsService
 
         var lastHit = matchingDrawings.Max(d => d.DrawDate);
         var totalDrawings = allDrawings.Count;
-        var dueInDrawingsCount = Math.Max(1, totalDrawings / matchingDrawings.Count);
+        var positionalHitPct = (matchingDrawings.Count / (double)totalDrawings) * 100.0;
 
-        double score = Convert.ToInt32(matchingDrawings.Count / Convert.ToDouble(totalDrawings) * 100);
-
-        var dueDraw = lastHit;
-        if (isDailyDraw)
+        double effectiveHitPct;
+        if (!game.IsDailyDraw && position <= game.BallCount)
         {
-            for (var i = 1; i < dueInDrawingsCount; i++)
-                dueDraw = dueDraw.Hour >= 19 ? dueDraw.AddHours(17) : dueDraw.AddHours(7);
-
-            score += Convert.ToInt32((nextPickDate - dueDraw).TotalHours);
+            var overallHits = allDrawings.Count(d =>
+                d.Balls.Any(b => b.Sequence <= game.BallCount && b.Id == ballNbr));
+            var overallHitPct = (overallHits / (double)totalDrawings) * 100.0;
+            effectiveHitPct = (positionalHitPct * 0.7) + (overallHitPct * 0.3);
         }
         else
         {
-            for (var i = 1; i < dueInDrawingsCount; i++)
-                dueDraw = dueDraw.DayOfWeek == DayOfWeek.Friday ? dueDraw.AddDays(4) : dueDraw.AddDays(3);
-
-            score += Convert.ToInt32((nextPickDate - dueDraw).TotalDays);
+            effectiveHitPct = positionalHitPct;
         }
+
+        var frequencyScore = effectiveHitPct * 5.0;
+
+        var elapsedSinceLastHit = game.IsDailyDraw
+            ? Math.Max(0.0, (nextPickDate - lastHit).TotalHours)
+            : Math.Max(0.0, (nextPickDate - lastHit).TotalDays);
+
+        var overdueMultiplier = game.IsDailyDraw ? 0.15 : 0.5;
+        var overdueScore = Math.Min(90.0, elapsedSinceLastHit * overdueMultiplier);
+        var score = Math.Round(frequencyScore + overdueScore, 2);
 
         return new BallStat
         {

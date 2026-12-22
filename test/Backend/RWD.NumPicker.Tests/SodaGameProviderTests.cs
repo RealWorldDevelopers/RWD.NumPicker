@@ -41,4 +41,39 @@ public sealed class SodaGameProviderTests
         Assert.Equal(4, drawings[0].Balls[5].Id);
         Assert.Equal(6, drawings[0].Balls[5].Sequence);
     }
+
+    [Fact]
+    public void ParseSodaRows_ParsesMillionaireForLifeFormat()
+    {
+        var millionaireForLife = new GameDefinition
+        {
+            Id = "common-millionaire-for-life",
+            Slug = "millionaire-for-life",
+            Name = "Millionaire for Life",
+            Category = GameCategory.Common,
+            MinBallValue = 1,
+            MaxBallValue = 58,
+            BallCount = 5,
+            HasSpecialBall = true,
+            SpecialBallName = "Millionaire Ball",
+            MaxSpecialBallValue = 5
+        };
+
+        var json = JsonDocument.Parse("""
+        [
+          {
+            "draw_date": "2026-12-21T00:00:00.000",
+            "winning_numbers": "06 17 21 25 40",
+            "mill_ball": "2"
+          }
+        ]
+        """).RootElement.EnumerateArray().ToList();
+
+        var drawings = SodaGameProvider.ParseSodaRows(json, millionaireForLife);
+
+        Assert.Single(drawings);
+        Assert.Equal(6, drawings[0].Balls.Count);
+        Assert.Equal(2, drawings[0].Balls[5].Id);
+        Assert.Equal(6, drawings[0].Balls[5].Sequence);
+    }
 }

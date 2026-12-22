@@ -4,10 +4,9 @@ A containerized lottery number picker and positional statistics web application 
 
 ## Features
 
-- **Common Games (Multi-State):** Mega Millions, Powerball, Lucky for Life
+- **Common Games (Multi-State):** Mega Millions, Powerball, Millionaire for Life
 - **State Sections:**
-  - **Ohio (`OH`):** Pick 3
-  - **Florida (`FL`):** Florida Lotto, Cash4Life, Pick 3, Pick 4, Pick 5
+  - **Ohio (`OH`):** Ohio Pick 3, Ohio Pick 4, Ohio Pick 5
 - **Auto-Pick Strategies:** Zone, Ascending, Descending, and Best Ball suggestions computed from positional frequency and overdue scoring
 - **User Guide:** Built-in `/guide` page explaining scoring, strategies, and game rules
 
@@ -49,4 +48,11 @@ cd src/Frontend && npm run dev
 cp .env.example .env
 docker compose up --build -d
 ```
-The application will be served at `http://localhost:8080`.
+The application will be served at `http://localhost:8083`.
+
+### Docker with HTTPS / TLS
+```bash
+make tls-cert
+make docker-up-tls
+```
+The application will be served over HTTPS at `https://localhost:8084` (and HTTP at `http://localhost:8083`).

@@ -21,10 +21,10 @@ public static class DefaultGameCatalog
             BallCount = 5,
             HasSpecialBall = true,
             SpecialBallName = "Mega Ball",
-            MaxSpecialBallValue = 25,
+            MaxSpecialBallValue = 24,
             DrawDays = [DayOfWeek.Tuesday, DayOfWeek.Friday],
-            Description = "Multi-state jackpot game drawing 5 white balls (1–70) and 1 Mega Ball (1–25).",
-            RulesSummary = "Pick 5 numbers from 1 to 70 and 1 Mega Ball from 1 to 25. Drawings are held Tuesdays and Fridays.",
+            Description = "Multi-state jackpot game drawing 5 white balls (1–70) and 1 Mega Ball (1–24).",
+            RulesSummary = "Pick 5 numbers from 1 to 70 and 1 Mega Ball from 1 to 24. Drawings are held Tuesdays and Fridays.",
             ProviderType = "Soda",
             SourceUrl = "https://data.ny.gov",
             TableId = "5xaw-6ayf"
@@ -50,21 +50,22 @@ public static class DefaultGameCatalog
         },
         new GameDefinition
         {
-            Id = "common-lucky-for-life",
-            Slug = "lucky-for-life",
-            Name = "Lucky for Life",
+            Id = "common-millionaire-for-life",
+            Slug = "millionaire-for-life",
+            Name = "Millionaire for Life",
             Category = GameCategory.Common,
             MinBallValue = 1,
-            MaxBallValue = 48,
+            MaxBallValue = 58,
             BallCount = 5,
             HasSpecialBall = true,
-            SpecialBallName = "Lucky Ball",
-            MaxSpecialBallValue = 18,
+            SpecialBallName = "Millionaire Ball",
+            MaxSpecialBallValue = 5,
             DrawDays = [DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday],
-            Description = "Multi-state lifetime-prize game drawing 5 balls (1–48) and 1 Lucky Ball (1–18).",
-            RulesSummary = "Pick 5 numbers from 1 to 48 and 1 Lucky Ball from 1 to 18. Drawings occur nightly.",
-            ProviderType = "OhioRss",
-            SourceUrl = "http://feeds.feedburner.com/OhioLottery-LuckyForLifeRecentWinningNumbers?format=xml"
+            Description = "Multi-state lifetime-prize game drawing 5 balls (1–58) and 1 Millionaire Ball (1–5).",
+            RulesSummary = "Pick 5 numbers from 1 to 58 and 1 Millionaire Ball from 1 to 5. Drawings occur nightly.",
+            ProviderType = "Soda",
+            SourceUrl = "https://data.ny.gov",
+            TableId = "a4w9-a3tp"
         },
 
         // Ohio Games
@@ -86,96 +87,41 @@ public static class DefaultGameCatalog
             ProviderType = "OhioRss",
             SourceUrl = "http://feeds.feedburner.com/ohiolottery/pick3?format=xml"
         },
-
-        // Florida Games
         new GameDefinition
         {
-            Id = "fl-lotto",
-            Slug = "florida-lotto",
-            Name = "Florida Lotto",
-            Category = GameCategory.State,
-            StateCode = "FL",
-            StateName = "Florida",
-            MinBallValue = 1,
-            MaxBallValue = 53,
-            BallCount = 6,
-            HasSpecialBall = false,
-            DrawDays = [DayOfWeek.Wednesday, DayOfWeek.Saturday],
-            Description = "Florida's flagship 6-ball jackpot game (1–53).",
-            RulesSummary = "Pick 6 numbers from 1 to 53. Drawings are held Wednesdays and Saturdays.",
-            ProviderType = "Florida"
-        },
-        new GameDefinition
-        {
-            Id = "fl-cash4life",
-            Slug = "cash4life",
-            Name = "Cash4Life",
-            Category = GameCategory.State,
-            StateCode = "FL",
-            StateName = "Florida",
-            MinBallValue = 1,
-            MaxBallValue = 60,
-            BallCount = 5,
-            HasSpecialBall = true,
-            SpecialBallName = "Cash Ball",
-            MaxSpecialBallValue = 4,
-            DrawDays = [DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday],
-            Description = "Multi-state game offered in Florida drawing 5 balls (1–60) and 1 Cash Ball (1–4).",
-            RulesSummary = "Pick 5 numbers from 1 to 60 and 1 Cash Ball from 1 to 4. Drawings are held nightly.",
-            ProviderType = "Soda",
-            SourceUrl = "https://data.ny.gov",
-            TableId = "kwxv-fwze"
-        },
-        new GameDefinition
-        {
-            Id = "fl-pick-3",
-            Slug = "pick-3",
-            Name = "Florida Pick 3",
-            Category = GameCategory.State,
-            StateCode = "FL",
-            StateName = "Florida",
-            MinBallValue = 0,
-            MaxBallValue = 9,
-            BallCount = 3,
-            HasSpecialBall = false,
-            IsDailyDraw = true,
-            Description = "Florida daily 3-digit draw game with Midday and Evening drawings.",
-            RulesSummary = "Pick 3 digits from 0 to 9 (repeats allowed). Midday and Evening drawings occur daily.",
-            ProviderType = "Florida"
-        },
-        new GameDefinition
-        {
-            Id = "fl-pick-4",
+            Id = "oh-pick-4",
             Slug = "pick-4",
-            Name = "Florida Pick 4",
+            Name = "Ohio Pick 4",
             Category = GameCategory.State,
-            StateCode = "FL",
-            StateName = "Florida",
+            StateCode = "OH",
+            StateName = "Ohio",
             MinBallValue = 0,
             MaxBallValue = 9,
             BallCount = 4,
             HasSpecialBall = false,
             IsDailyDraw = true,
-            Description = "Florida daily 4-digit draw game with Midday and Evening drawings.",
+            Description = "Ohio daily 4-digit draw game with Midday and Evening drawings.",
             RulesSummary = "Pick 4 digits from 0 to 9 (repeats allowed). Midday and Evening drawings occur daily.",
-            ProviderType = "Florida"
+            ProviderType = "OhioRss",
+            SourceUrl = "http://feeds.feedburner.com/ohiolottery/pick4?format=xml"
         },
         new GameDefinition
         {
-            Id = "fl-pick-5",
+            Id = "oh-pick-5",
             Slug = "pick-5",
-            Name = "Florida Pick 5",
+            Name = "Ohio Pick 5",
             Category = GameCategory.State,
-            StateCode = "FL",
-            StateName = "Florida",
+            StateCode = "OH",
+            StateName = "Ohio",
             MinBallValue = 0,
             MaxBallValue = 9,
             BallCount = 5,
             HasSpecialBall = false,
             IsDailyDraw = true,
-            Description = "Florida daily 5-digit draw game with Midday and Evening drawings.",
+            Description = "Ohio daily 5-digit draw game with Midday and Evening drawings.",
             RulesSummary = "Pick 5 digits from 0 to 9 (repeats allowed). Midday and Evening drawings occur daily.",
-            ProviderType = "Florida"
+            ProviderType = "OhioRss",
+            SourceUrl = "http://feeds.feedburner.com/ohiolottery/pick5?format=xml"
         }
     ];
 }
