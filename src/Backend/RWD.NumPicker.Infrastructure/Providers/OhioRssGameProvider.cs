@@ -33,7 +33,7 @@ public sealed class OhioRssGameProvider(HttpClient httpClient) : IGameDataProvid
         return (drawings, drawings.Count > 0 ? "Live" : "Unavailable", null);
     }
 
-    internal static List<Drawing> ParseFeed(SyndicationFeed feed, GameDefinition game)
+    public static List<Drawing> ParseFeed(SyndicationFeed feed, GameDefinition game)
     {
         var drawings = new List<Drawing>();
 
@@ -64,6 +64,20 @@ public sealed class OhioRssGameProvider(HttpClient httpClient) : IGameDataProvid
                         balls.Add(new DrawnBall(val, i + 1));
                 }
 
+                if (game.HasSpecialBall && balls.Count == game.BallCount)
+                {
+                    var luckyLabel = "Lucky Ball:";
+                    var luckyStart = summary.IndexOf(luckyLabel, StringComparison.OrdinalIgnoreCase);
+                    if (luckyStart >= 0)
+                    {
+                        var valStart = luckyStart + luckyLabel.Length;
+                        var luckyEnd = summary.IndexOf("<br", valStart, StringComparison.OrdinalIgnoreCase);
+                        var rawLucky = (luckyEnd > valStart ? summary[valStart..luckyEnd] : summary[valStart..]).Trim();
+                        if (int.TryParse(rawLucky, out var luckyVal))
+                            balls.Add(new DrawnBall(luckyVal, game.BallCount + 1));
+                    }
+                }
+
                 if (balls.Count >= game.BallCount)
                     drawings.Add(new Drawing(drawDate, balls));
             }
@@ -73,30 +87,30 @@ public sealed class OhioRssGameProvider(HttpClient httpClient) : IGameDataProvid
                 if (!DateTime.TryParse(datePart, out var drawDate))
                     continue;
 
-                var middayStart = summary.IndexOf("Midday:", StringComparison.OrdinalIgnoreCase);
-                var eveningStart = summary.IndexOf("Evening:", StringComparison.OrdinalIgnoreCase);
-
-                if (middayStart >= 0)
+                var dailySessions = new (string Label, TimeSpan DrawTime)[]
                 {
-                    var middayEnd = summary.IndexOf("<br", middayStart, StringComparison.OrdinalIgnoreCase);
-                    var sliceEnd = middayEnd > middayStart ? middayEnd : summary.Length;
-                    var raw = summary[(middayStart + "Midday:".Length)..sliceEnd].Trim();
+                    ("Midday:", new TimeSpan(12, 29, 0)),
+                    ("Evening:", new TimeSpan(19, 29, 0))
+                };
+
+                foreach (var (label, drawTime) in dailySessions)
+                {
+                    var labelStart = summary.IndexOf(label, StringComparison.OrdinalIgnoreCase);
+                    if (labelStart < 0)
+                        continue;
+
+                    var valStart = labelStart + label.Length;
+                    var labelEnd = summary.IndexOf("<br", valStart, StringComparison.OrdinalIgnoreCase);
+                    var sliceEnd = labelEnd > valStart ? labelEnd : summary.Length;
+                    var raw = summary[valStart..sliceEnd].Trim();
                     var balls = ParseCommaNumbers(raw);
                     if (balls.Count == game.BallCount)
-                        drawings.Add(new Drawing(drawDate.Date + new TimeSpan(12, 29, 0), balls));
-                }
-
-                if (eveningStart >= 0)
-                {
-                    var raw = summary[(eveningStart + "Evening:".Length)..].Trim();
-                    var balls = ParseCommaNumbers(raw);
-                    if (balls.Count == game.BallCount)
-                        drawings.Add(new Drawing(drawDate.Date + new TimeSpan(19, 29, 0), balls));
+                        drawings.Add(new Drawing(drawDate.Date + drawTime, balls));
                 }
             }
         }
 
-        return drawings;
+        return drawings.OrderByDescending(d => d.DrawDate).ToList();
     }
 
     private static List<DrawnBall> ParseCommaNumbers(string raw)

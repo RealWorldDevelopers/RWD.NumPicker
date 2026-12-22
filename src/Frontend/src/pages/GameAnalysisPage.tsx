@@ -51,7 +51,15 @@ export function GameAnalysisPage() {
         : "badge-unavailable";
 
   const positionStats = ballStatsByPosition[selectedPosition] ?? [];
-  const sortedStats = [...positionStats].sort((a, b) => a.score - b.score).slice(0, 20);
+  const sortedStats = [...positionStats]
+    .sort((a, b) => {
+      const aUnseen = a.score >= 99999;
+      const bUnseen = b.score >= 99999;
+      if (aUnseen !== bUnseen) return aUnseen ? 1 : -1;
+      if (b.score !== a.score) return b.score - a.score;
+      return b.hitCount - a.hitCount;
+    })
+    .slice(0, 20);
 
   return (
     <div>
@@ -123,7 +131,7 @@ export function GameAnalysisPage() {
           <thead>
             <tr>
               <th>Ball</th>
-              <th>Score (Lower = Better)</th>
+              <th>Score (Higher = Better)</th>
               <th>Hits</th>
               <th>Last Hit</th>
             </tr>
@@ -132,7 +140,7 @@ export function GameAnalysisPage() {
             {sortedStats.map((stat) => (
               <tr key={`${stat.position}-${stat.id}`}>
                 <td>{stat.id.toString().padStart(game.minBallValue === 0 ? 1 : 2, "0")}</td>
-                <td>{stat.score >= 99999 ? "No hits in window" : stat.score.toFixed(0)}</td>
+                <td>{stat.score >= 99999 ? "No hits in window" : stat.score.toFixed(1)}</td>
                 <td>{stat.hitCount}</td>
                 <td>
                   {stat.hitCount > 0 ? new Date(stat.lastHit).toLocaleDateString() : "—"}
