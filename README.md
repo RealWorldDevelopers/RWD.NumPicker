@@ -18,7 +18,8 @@ A containerized lottery number picker and positional statistics web application 
 - `src/Backend/RWD.NumPicker.Infrastructure/` — Socrata (SODA), Ohio RSS, and Florida data providers
 - `src/Frontend/` — React + Vite + TypeScript SPA
 - `test/Backend/RWD.NumPicker.Tests/` — xUnit test suite
-- `Dockerfile`, `docker-compose.yml` — Multi-stage self-hosted container build
+- `Dockerfile`, `docker-compose.yml`, `docker-compose.tls.yml`, `Makefile` — Multi-stage container build, self-hosted Compose/TLS setup, and developer targets
+- `.github/` — CI, CodeQL SAST, GHCR multi-arch container publishing, Release Please, Dependabot, and PR template
 
 ## Local Development
 
@@ -56,3 +57,31 @@ make tls-cert
 make docker-up-tls
 ```
 The application will be served over HTTPS at `https://localhost:8084` (and HTTP at `http://localhost:8083`).
+
+### Container Registry (GHCR)
+Versioned multi-arch images (`linux/amd64`, `linux/arm64`) are published to `ghcr.io/rwdevlead/rwd.numpicker` on `v*` tags and GitHub releases:
+```bash
+docker pull ghcr.io/rwdevlead/rwd.numpicker:latest
+```
+
+## Configuration
+
+| Variable | Required | Default | Purpose |
+| :--- | :--- | :--- | :--- |
+| `SODA_APP_TOKEN` (`NumPicker__Soda__AppToken`) | No | `""` | Optional Socrata Open Data (`data.ny.gov`) app token to avoid anonymous rate limits |
+
+## API Endpoints
+
+- `GET /api/health` — Service health check (`status`, `timestamp`)
+- `GET /api/games` — Catalog grouped into `common` and `states`
+- `GET /api/games/{group}/{slug}/analysis` — Cached draw history, positional ball stats, next draw date, and auto-pick suggestions
+
+## Contributing & Community
+
+- [Contributing Guide](CONTRIBUTING.md)
+- [Code of Conduct](CODE_OF_CONDUCT.md)
+- [Security Policy](SECURITY.md)
+- [Support](SUPPORT.md)
+
+## License
+This project is licensed under the [MIT License](LICENSE).

@@ -10,6 +10,7 @@ RUN npm run build
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
 WORKDIR /app
 EXPOSE 8080
+EXPOSE 8081
 
 # Image for building .NET 10 Backend
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
@@ -31,7 +32,9 @@ RUN dotnet publish "RWD.NumPicker.Api.csproj" -c $BUILD_CONFIGURATION -o /app/pu
 
 # Final image
 FROM base AS final
+LABEL org.opencontainers.image.licenses="MIT"
 WORKDIR /app
 COPY --from=publish /app/publish .
 COPY --from=build-frontend /src/Frontend/dist ./wwwroot
+COPY LICENSE /app/LICENSE
 ENTRYPOINT ["dotnet", "RWD.NumPicker.Api.dll"]

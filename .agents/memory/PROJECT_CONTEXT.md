@@ -14,7 +14,7 @@
   - `System.ServiceModel.Syndication` (`11.0.1`) for Ohio Lottery FeedBurner RSS feeds
   - Built-in `HttpClient` + `System.Text.Json` for Socrata Open Data (SODA) JSON endpoints
   - Multi-stage `Dockerfile` (`node:24-alpine` + `mcr.microsoft.com/dotnet/aspnet:10.0`) and `docker-compose.yml`
-- **Static Analysis & Security Tooling:** CodeQL (`.github/workflows/codeql.yml`) configured for `csharp` and `javascript-typescript`.
+- **Static Analysis, CI/CD & Security Tooling:** CodeQL (`.github/workflows/codeql.yml` for `csharp` and `javascript-typescript`), CI checks (`.github/workflows/ci.yml`), Dependabot (`.github/dependabot.yml`), Release Please (`.github/workflows/release.yml`), and multi-arch GHCR publishing (`.github/workflows/publish.yml`).
 
 ## 3. Architecture & Core Patterns
 - **Architecture Pattern:** Clean layered backend (`Core`, `Infrastructure`, `Api`) + TypeScript SPA (`src/Frontend`) served from `wwwroot` in production.
@@ -47,4 +47,5 @@
 
 ## 6. Architecture & Milestone Log
 - `2026-12-21`: Initialized project AI operating surface (`AGENTS.md`, `.agents/memory/PROJECT_CONTEXT.md`) and scaffolded `.github/workflows/codeql.yml` for C#.
-- `2026-12-21`: Completed full refactor from ASP.NET Core 3.0 MVC (`NumPicker/`) to `RWD.NumPicker` (.NET 10 Minimal API + React TypeScript SPA under `src/Backend`, `src/Frontend`, `test/Backend`), added Florida games and User Guide, and configured single-container Docker deployment.
+- `2026-12-21`: Completed full refactor from ASP.NET Core 3.0 MVC (`NumPicker/`) to `RWD.NumPicker` (.NET 10 Minimal API + React TypeScript SPA under `src/Backend`, `src/Frontend`, `test/Backend`), and configured single-container Docker deployment.
+- `2026-12-22`: Merged PR #4 (Millionaire for Life, Ohio Pick 4/5, scoring refinements, self-hosted TLS Compose) and added CI, Dependabot, Release Please, GHCR publishing, MIT `LICENSE`, and community documentation.
