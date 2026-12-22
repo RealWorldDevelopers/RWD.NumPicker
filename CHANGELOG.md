@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.2](https://github.com/RealWorldDevelopers/RWD.NumPicker/compare/v1.1.1...v1.1.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* **docker:** pin .NET base images to 10.0 and ignore 11.0 in Dependabot ([86ba93f](https://github.com/RealWorldDevelopers/RWD.NumPicker/commit/86ba93f0e589741609aabb8bd774d21b9843ea4b))
+* **docker:** pin .NET base images to 10.0 and ignore 11.0 in Dependabot ([70c26b3](https://github.com/RealWorldDevelopers/RWD.NumPicker/commit/70c26b361553a29fd7d2e5c25ab5db957f852c2a))
+
 ## [1.1.1](https://github.com/rwdevlead/RWD.NumPicker/compare/v1.1.0...v1.1.1) (2026-12-22)
 
 
